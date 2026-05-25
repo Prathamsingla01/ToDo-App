@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium To-Do App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap');
+
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            font-family: 'Open Sans', sans-serif;
+            overflow: hidden;
+            background-color: #fff;
+        }
+
+        /* User Story 1: Left pane contains a list of tasks */
+        .left-pane {
+            width: 450px;
+            background-color: #f4f4f4;
+            /* Replicating the subtle vertical stripe pattern from the image */
+            background-image: linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-size: 4px 100%;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            z-index: 2;
+        }
+
+        .header-section {
+            padding: 50px 40px 20px 40px;
+        }
+
+        h1 {
+            margin: 0 0 15px 0;
+            font-size: 34px;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        p.description {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0 0 0;
+            overflow-y: auto;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 40px;
+            border-bottom: 1px solid #e0e0e0;
+            background: rgba(255,255,255,0.4);
+            transition: background 0.2s;
+        }
+
+        .task-item:hover {
+            background: rgba(255,255,255,0.8);
+        }
+
+        .task-text {
+            font-size: 16px;
+            color: #444;
+            flex: 1;
+            word-break: break-word;
+            transition: all 0.2s;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            user-select: none;
+        }
+
+        .check-btn, .delete-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            font-weight: bold;
+            color: #555;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: color 0.2s, transform 0.1s;
+        }
+
+        .check-btn:hover { color: #4ade80; transform: scale(1.1); }
+        .delete-btn:hover { color: #ef4444; transform: scale(1.1); }
+
+        /* User Story 1: Right pane contains a task form */
+        .right-pane {
+            flex: 1;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            padding: 0 80px;
+        }
+
+        form {
+            width: 100%;
+        }
+
+        .task-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 80px;
+            font-weight: 700;
+            color: #555;
+            font-family: 'Open Sans', sans-serif;
+            background: transparent;
+        }
+
+        .task-input::placeholder {
+            color: #888;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            .left-pane {
+                width: 100%;
+                height: 50vh;
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+            .right-pane {
+                height: 50vh;
+                padding: 0 40px;
+            }
+            .task-input {
+                font-size: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Left Pane -->
+    <div class="left-pane">
+        <div class="header-section">
+            <h1>Task List</h1>
+            <!-- Exactly matching the typo in the provided image for authenticity -->
+            <p class="description">Add tasks to your list by typing to the right and press-ing enter. You may then view pending tasks below.</p>
+        </div>
+        <ul class="task-list" id="taskList">
+            <!-- Tasks will be appended here dynamically -->
+        </ul>
+    </div>
+
+    <!-- Right Pane -->
+    <div class="right-pane">
+        <!-- User Story 2 logic: wrapping in a form makes Enter key submit it -->
+        <form id="taskForm">
+            <input type="text" id="taskInput" class="task-input" placeholder="I need to..." autocomplete="off" autofocus>
+        </form>
+    </div>
+
+    <script>
+        const taskForm = document.getElementById('taskForm');
+        const taskInput = document.getElementById('taskInput');
+        const taskList = document.getElementById('taskList');
+
+        // User Story 2: When the task form in the right pane is submitted...
+        taskForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = taskInput.value.trim();
+            if (text !== '') {
+                addTask(text);
+                taskInput.value = ''; // Reset input after submission
+            }
+        });
+
+        // ...add a task in the left pane
+        function addTask(text) {
+            const li = document.createElement('li');
+            li.className = 'task-item';
+
+            const spanText = document.createElement('span');
+            spanText.className = 'task-text';
+            spanText.textContent = text;
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'task-actions';
+
+            // ...with an option to mark the task as completed
+            const checkBtn = document.createElement('button');
+            checkBtn.className = 'check-btn';
+            checkBtn.innerHTML = '&#9744;'; // Empty square checkbox ☐
+            checkBtn.title = "Mark as completed";
+            
+            let isCompleted = false;
+            checkBtn.addEventListener('click', () => {
+                isCompleted = !isCompleted;
+                if(isCompleted) {
+                    spanText.classList.add('completed');
+                    checkBtn.innerHTML = '&#9745;'; // Checked square checkbox ☑
+                } else {
+                    spanText.classList.remove('completed');
+                    checkBtn.innerHTML = '&#9744;'; // Empty square checkbox ☐
+                }
+            });
+
+            // ...or delete the task from the list
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '&times;'; // Cross mark ×
+            deleteBtn.title = "Delete task";
+            
+            // User Story 3: When you click on the cross icon, delete that task from the left pane.
+            deleteBtn.addEventListener('click', () => {
+                // Add a smooth fade out before removing
+                li.style.transition = 'opacity 0.2s';
+                li.style.opacity = '0';
+                setTimeout(() => {
+                    li.remove();
+                }, 200);
+            });
+
+            actionsDiv.appendChild(checkBtn);
+            actionsDiv.appendChild(deleteBtn);
+
+            li.appendChild(spanText);
+            li.appendChild(actionsDiv);
+
+            taskList.appendChild(li);
+        }
+        
+        // Initial setup prepopulated to match the assignment image exactly (including the typo)
+        addTask("Fisrt Task"); 
+        addTask("Second Task");
+        addTask("Third Task");
+    </script>
+</body>
+</html>
